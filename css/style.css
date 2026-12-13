@@ -1,0 +1,176 @@
+:root {
+  --main: #7CFC9A;
+  --page: #05060f;
+  --canvas: #000;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--page);
+  color: var(--main);
+  font-family: "Courier New", monospace;
+  transition: background 0.3s;
+}
+.help { color: var(--main); opacity: 0.55; font-size: 13px; }
+
+/* ---------- Stage ---------- */
+#stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  border: 2px solid var(--main);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--main) 35%, transparent);
+  overflow: hidden;
+}
+canvas { display: block; max-width: 100%; height: auto; background: var(--canvas); }
+
+/* Optional CRT scanlines + vignette */
+#stage.crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.45) 100%);
+}
+
+/* ---------- Menu overlay ---------- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.74);
+  color: var(--main);
+}
+.overlay.hidden { display: none; }
+/* Main menu: the demo stays visible at the edges, but the text sits on a darker centre */
+.overlay.main {
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.15) 100%);
+}
+.overlay.main h2 {
+  white-space: nowrap;
+  font-size: min(30px, 6.2vw);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 14px var(--main), 0 2px 6px #000, 0 0 3px #000;
+}
+.overlay.main .sub { opacity: 1; font-size: 15px; text-shadow: 0 1px 4px #000; }
+.overlay.main ul {
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.62);
+  border: 1px solid color-mix(in srgb, var(--main) 45%, transparent);
+  border-radius: 6px;
+  backdrop-filter: blur(3px);
+}
+.overlay.main li { text-shadow: 0 1px 3px #000; }
+.overlay.main .hint { opacity: 0.85; font-size: 13px; text-shadow: 0 1px 4px #000; }
+
+.overlay h2 {
+  margin: 0;
+  font-size: 30px;
+  letter-spacing: 5px;
+  text-shadow: 0 0 14px var(--main);
+}
+.overlay.main h2 { line-height: 1.1; margin-bottom: 4px; }
+.overlay.over h2 { color: #ff5c8a; text-shadow: 0 0 14px #ff5c8a; }
+.overlay .sub { margin: 0 0 8px; opacity: 0.8; font-size: 14px; white-space: pre-line; }
+.overlay .hint { margin: 10px 0 0; opacity: 0.5; font-size: 12px; }
+
+.overlay ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.overlay li {
+  min-width: 320px;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 9px 14px;
+  font-size: 17px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  user-select: none;
+}
+.overlay li .name::before { content: ""; display: inline-block; width: 1.3em; }
+.overlay li.sel {
+  border-color: var(--main);
+  background: color-mix(in srgb, var(--main) 14%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--main) 40%, transparent);
+}
+.overlay li.sel .name::before { content: ">"; }
+
+.overlay .val { display: inline-flex; align-items: center; gap: 6px; min-width: 120px; justify-content: center; }
+.overlay .arrow {
+  background: none;
+  border: none;
+  color: var(--main);
+  font: inherit;
+  cursor: pointer;
+  padding: 0 4px;
+  opacity: 0.7;
+}
+.overlay .arrow:hover { opacity: 1; text-shadow: 0 0 8px var(--main); }
+
+/* How-to-play panel */
+.panel { text-align: left; font-size: 14px; line-height: 1.7; margin-bottom: 6px; }
+.panel .row { display: flex; gap: 12px; }
+.panel .key { display: inline-block; min-width: 130px; opacity: 0.7; }
+.panel .chip {
+  display: inline-block;
+  width: 22px;
+  text-align: center;
+  font-weight: bold;
+  border: 1px solid currentColor;
+  margin-right: 10px;
+  border-radius: 2px;
+}
+.panel h3 { margin: 10px 0 2px; font-size: 14px; letter-spacing: 3px; opacity: 0.8; }
+
+/* ---------- Upgrade screen & extras ---------- */
+.overlay { overflow-y: auto; }
+.overlay li .name { text-align: left; }
+.overlay li .desc {
+  display: block;
+  margin: 2px 0 0 1.3em;
+  font-size: 11px;
+  letter-spacing: 1px;
+  opacity: 0.65;
+}
+.overlay .tag { font-size: 12px; opacity: 0.9; white-space: nowrap; }
+.overlay.upgrade li { min-width: 410px; }
+.overlay.upgrade h2 { color: #ffe066; text-shadow: 0 0 14px #ffe066; }
+.overlay.howto { justify-content: flex-start; padding-top: 14px; gap: 4px; }
+.overlay.howto h2 { font-size: 24px; }
+.panel { font-size: 13px; line-height: 1.5; }
+.panel .key { min-width: 110px; }
+.panel h3 { margin: 6px 0 1px; }
+
+/* Lighter backdrop so theme changes are visible live */
+/* Settings: darker centre for the text, light edges so theme changes still show live */
+.overlay.settings {
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.12) 100%);
+}
+.overlay.settings h2 { text-shadow: 0 0 14px var(--main), 0 2px 6px #000, 0 0 3px #000; }
+.overlay.settings ul {
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.62);
+  border: 1px solid color-mix(in srgb, var(--main) 45%, transparent);
+  border-radius: 6px;
+  backdrop-filter: blur(3px);
+}
+.overlay.settings li { text-shadow: 0 1px 3px #000; }
+.overlay.settings .hint { opacity: 0.85; font-size: 13px; text-shadow: 0 1px 4px #000; }
